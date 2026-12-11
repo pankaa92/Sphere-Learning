@@ -1,0 +1,8 @@
+{
+  "name": "LearnSphere AI",
+  "description": "Understand How Everything Works. Transform complex concepts into animated 2D visual lessons and interactive 3D simulations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
