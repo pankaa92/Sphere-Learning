@@ -1,90 +1,102 @@
 /**
- * Cloudflare Pages Function / Worker adapter for LearnSphere AI.
- * Mirrors the Express /api/generate-lesson endpoint for free-tier Cloudflare Pages deployment.
- * Bind GEMINI_API_KEY in Cloudflare Pages Environment Variables (Secrets).
+ * Cloudflare Pages Function adapter for LearnSphere AI.
+ * Handles POST /api/generate-lesson on Cloudflare Pages.
+ * Requires GEMINI_API_KEY configured under Cloudflare Pages > Settings > Variables and Secrets
+ * (for both Production and Preview environments), followed by a new deployment.
  */
-import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai/web';
+import { GenerateRequestSchema } from '../../src/schemas/lessonSchema';
 import {
-  ALL_APPROVED_TEMPLATES,
-  GeneratedLessonPayloadSchema,
-  GenerateRequestSchema,
-  normalizeTemplateId,
-} from '../../src/schemas/lessonSchema';
+  buildLessonSystemInstruction,
+  LESSON_RESPONSE_SCHEMA,
+  mapGeminiError,
+  parseAndValidateGeneratedLesson,
+} from '../../src/services/ai/lessonPromptConfig';
 
 interface Env {
   GEMINI_API_KEY?: string;
+  GOOGLE_API_KEY?: string;
 }
+
+const JSON_HEADERS = {
+  'Content-Type': 'application/json; charset=utf-8',
+  'Cache-Control': 'no-store',
+};
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: JSON_HEADERS,
+  });
+}
+
+export const onRequestOptions = async () => {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    },
+  });
+};
 
 export const onRequestPost = async (context: { request: Request; env: Env }) => {
   try {
-    const body = await context.request.json();
-    const parsedReq = GenerateRequestSchema.safeParse(body);
-    if (!parsedReq.success) {
-      return Response.json({ error: 'Invalid lesson generation request.' }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await context.request.json();
+    } catch {
+      return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
     }
 
-    const apiKey = context.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return Response.json(
-        { error: 'AI generation is not configured on this Cloudflare Worker.' },
-        { status: 503 },
+    const parsedReq = GenerateRequestSchema.safeParse(body);
+    if (!parsedReq.success) {
+      return jsonResponse(
+        { error: 'Invalid lesson generation parameters. Please enter a topic between 2 and 160 characters.' },
+        400,
+      );
+    }
+
+    const apiKey = (context.env?.GEMINI_API_KEY || context.env?.GOOGLE_API_KEY || '').trim();
+    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+      return jsonResponse(
+        {
+          error:
+            'AI generation is not configured on this Cloudflare deployment. Add GEMINI_API_KEY in Cloudflare Pages > Settings > Variables and Secrets (for both Production and Preview), then trigger a new deployment.',
+        },
+        503,
       );
     }
 
     const { topic, language, difficulty, durationMinutes } = parsedReq.data;
-    const ai = new GoogleGenAI({ apiKey });
-
-    const targetScenes = durationMinutes === 5 ? '5 to 6' : durationMinutes === 15 ? '8 to 10' : '6 to 8';
-    const langLabel = language === 'hi' ? 'Hindi (Devanagari)' : 'English';
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents: `Generate an animated visual educational lesson on: "${topic}" in ${langLabel} (${difficulty}, ${durationMinutes} min, ${targetScenes} scenes). Include a relatable everyday storyAnalogy and a 3-option knowledgeCheck per scene. Use only approved templateIds: ${ALL_APPROVED_TEMPLATES.join(', ')}.`,
-      config: {
-        responseMimeType: 'application/json',
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            title: { type: Type.STRING },
-            description: { type: Type.STRING },
-            category: { type: Type.STRING },
-            learningObjectives: { type: Type.ARRAY, items: { type: Type.STRING } },
-            introduction: { type: Type.STRING },
-            realWorldExamples: { type: Type.ARRAY, items: { type: Type.STRING } },
-            summary: { type: Type.STRING },
-            scenes: { type: Type.ARRAY, items: { type: Type.OBJECT, properties: { id: { type: Type.STRING }, title: { type: Type.STRING } } } },
-          },
+    const ai = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
         },
       },
     });
 
-    const raw = JSON.parse((response.text ?? '{}').trim());
-    const validated = GeneratedLessonPayloadSchema.safeParse(raw);
-    if (!validated.success) {
-      return Response.json({ error: 'Invalid AI schema output.' }, { status: 502 });
-    }
-
-    const scenes = validated.data.scenes.slice(0, 10).map((s, idx) => {
-      const { templateId, visualType } = normalizeTemplateId(s.templateId);
-      return { ...s, order: idx + 1, templateId, visualType };
-    });
-
-    return Response.json({
-      lesson: {
-        ...validated.data,
-        id: `ai-${Date.now()}`,
-        topic,
-        language,
-        difficulty,
-        durationMinutes,
-        scenes,
-        isDemo: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: `Generate an animated visual educational lesson on the topic: "${topic}".`,
+      config: {
+        systemInstruction: buildLessonSystemInstruction(language, difficulty, durationMinutes),
+        responseMimeType: 'application/json',
+        responseSchema: LESSON_RESPONSE_SCHEMA,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       },
     });
-  } catch {
-    return Response.json({ error: 'Lesson generation failed.' }, { status: 500 });
+
+    const result = parseAndValidateGeneratedLesson(response.text ?? '', parsedReq.data);
+    if (!result.ok) {
+      return jsonResponse({ error: result.error }, result.status);
+    }
+
+    return jsonResponse({ lesson: result.lesson }, 200);
+  } catch (err: unknown) {
+    const mapped = mapGeminiError(err);
+    return jsonResponse({ error: mapped.error }, mapped.status);
   }
 };

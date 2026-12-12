@@ -17,6 +17,11 @@ import { shardingCapLessonEn } from './shardingCapLesson';
 import { aiopsObservabilityLessonEn } from './aiopsObservabilityLesson';
 import { oauthZeroTrustLessonEn } from './oauthZeroTrustLesson';
 import { sdlcAdlcLessonEn } from './sdlcAdlcLesson';
+import { englishCourseLessonEn } from './englishCourseLesson';
+import { hindiCourseLessonEn } from './hindiCourseLesson';
+import { kidsAlphabetEnLessonEn } from './kidsAlphabetEnLesson';
+import { kidsAlphabetHiLessonEn } from './kidsAlphabetHiLesson';
+import { mathsOperationsLessonEn } from './mathsOperationsLesson';
 import { enrichLessonScenes } from './sceneEnrichments';
 
 const HI_DEMO_MAP: Record<string, { title: string; description: string; summary: string; introduction: string }> = {
@@ -122,6 +127,36 @@ const HI_DEMO_MAP: Record<string, { title: string; description: string; summary:
     summary: 'द्रव्यमान स्पेसटाइम को मोड़ता है और आगे की गति ग्रहों व उपग्रहों को कक्षा में रखती है।',
     introduction: 'अंतरिक्ष यात्री इसलिए तैरते हैं क्योंकि वे पृथ्वी के चारों ओर निरंतर फ्री-फॉल में रहते हैं।',
   },
+  'demo-english-language-course': {
+    title: 'अंग्रेज़ी भाषा संपूर्ण पाठ्यक्रम (English Complete Course)',
+    description: 'फ़ोनिक्स, स्वर-व्यंजन, 8 पार्ट्स ऑफ़ स्पीच, SVO वाक्य संरचना, 12 काल (Tenses) और रोज़मर्रा की बातचीत सीखें।',
+    summary: 'स्पष्ट ध्वनि विज्ञान, SVO वाक्य क्रम और सही काल (Tense) से अंग्रेज़ी बोलना और लिखना आसान हो जाता है।',
+    introduction: 'इस विज़ुअल कोर्स में ध्वनि, व्याकरण और धाराप्रवाह अंग्रेज़ी बोलने के सभी प्रमुख नियम सरल चित्रों से समझें।',
+  },
+  'demo-hindi-language-course': {
+    title: 'हिंदी भाषा संपूर्ण पाठ्यक्रम (Hindi Complete Course)',
+    description: 'देवनागरी लिपि, स्वर-व्यंजन, मात्राएँ, SOV वाक्य क्रम (कर्ता+कर्म+क्रिया), लिंग-कारक और विनम्र संवाद सीखें।',
+    summary: 'तार्किक देवनागरी लिपि, मात्रा ज्ञान और कर्ता-कर्म-क्रिया क्रम से शुद्ध हिंदी पढ़ना, लिखना और बोलना सीखें।',
+    introduction: 'हिंदी की देवनागरी लिपि पूर्णतः ध्वन्यात्मक है—जैसा बोला जाता है, वैसा ही लिखा जाता है।',
+  },
+  'demo-kids-a-to-z-alphabets': {
+    title: 'बच्चों के लिए A से Z अक्षर (ध्वनि और आकार)',
+    description: 'बच्चों के लिए मज़ेदार विज़ुअल कोर्स: 5 स्वर (A, E, I, O, U), पूरे 26 अक्षर A से Z, छोटे-बड़े अक्षर और शब्द जोड़ना सीखें।',
+    summary: 'हर अक्षर के आकार, आवाज़ और चित्र शब्द को टैप करके बच्चे खेल-खेल में पढ़ना शुरू कर सकते हैं।',
+    introduction: 'आइए रंग-बिरंगे अक्षर कार्ड्स के साथ A for Apple से लेकर Z for Zebra तक पूरी वर्णमाला सीखें!',
+  },
+  'demo-kids-hindi-alphabets': {
+    title: 'बच्चों के लिए संपूर्ण हिंदी वर्णमाला (अ से ज्ञ तक)',
+    description: 'सभी 13 स्वर (अ–अः), सभी व्यंजन (क–ज्ञ), मात्राओं का जादू और पहले शब्द (कमल, घर) चित्रों के साथ सीखें।',
+    summary: 'अ से अनार से लेकर ज्ञ से ज्ञानी तक पूरी हिंदी वर्णमाला और मात्राएँ बच्चों के लिए इंटरैक्टिव कार्ड्स में।',
+    introduction: 'आइए हिंदी के सभी स्वर, व्यंजन और मात्राओं को बोलकर और टैप करके आसान तरीके से सीखें!',
+  },
+  'demo-maths-operations': {
+    title: 'गणित कैसे काम करता है: जोड़, घटाना, गुणा और भाग',
+    description: 'स्थानीय मान (Place Value), जोड़ (+), घटाना (−), गुणा (×), भाग (÷) और BODMAS नियम को विज़ुअल ब्लॉक्स से समझें।',
+    summary: 'जोड़ मिलाता है, घटाना अलग करता है, गुणा समान समूह जोड़ता है और भाग बराबर बांटता है।',
+    introduction: 'संख्या रेखा, रंगीन ब्लॉक्स और समूहों की मदद से गणित के चारों मुख्य नियम पहली बार में ही स्पष्ट समझें।',
+  },
 };
 
 export const DEMO_LESSONS: Lesson[] = [
@@ -143,6 +178,11 @@ export const DEMO_LESSONS: Lesson[] = [
   satellitesLessonEn,
   cpuLessonEn,
   gravityLessonEn,
+  englishCourseLessonEn,
+  hindiCourseLessonEn,
+  kidsAlphabetEnLessonEn,
+  kidsAlphabetHiLessonEn,
+  mathsOperationsLessonEn,
 ].map((lesson) => enrichLessonScenes(lesson, 'en'));
 
 export function localizeDemoLesson(lesson: Lesson, language: LessonLanguage): Lesson {

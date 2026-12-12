@@ -9,6 +9,8 @@ export const APPROVED_2D_TEMPLATES = [
   'computer-architecture-2d',
   'security-encryption-2d',
   'math-process-2d',
+  'alphabet-board-2d',
+  'arithmetic-visual-2d',
 ] as const;
 
 export const APPROVED_3D_TEMPLATES = [
@@ -156,6 +158,9 @@ export const GeneratedLessonPayloadSchema = z.object({
     'engineering',
     'cybersecurity',
     'digital',
+    'languages',
+    'kids',
+    'math',
   ]),
   learningObjectives: z.array(z.string().min(2).max(200)).min(2).max(8),
   introduction: z.string().min(10).max(1000),

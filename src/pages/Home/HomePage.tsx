@@ -10,6 +10,12 @@ import {
   Wrench,
   Binary,
   Sparkles,
+  Code2,
+  Mail,
+  ExternalLink,
+  Languages,
+  BookOpen,
+  Calculator,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CategoryId, Lesson, LessonLanguage } from '../../types/lesson';
@@ -17,11 +23,13 @@ import type { AppRoute } from '../../components/layout/Navbar';
 import { DEMO_LESSONS, localizeDemoLesson } from '../../data/demoLessons';
 import { getRecentlyViewedLessons } from '../../services/storage/db';
 import { LessonCard } from '../../components/common/LessonCard';
+import { BrandLogo } from '../../components/common/BrandLogo';
 import { ThemeLanguageControls } from '../../components/common/ThemeLanguageControls';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface HomePageProps {
   onNavigate: (route: AppRoute) => void;
+  focusSection?: 'about';
 }
 
 const CATEGORIES: Array<{ id: CategoryId; icon: React.ReactNode }> = [
@@ -33,9 +41,12 @@ const CATEGORIES: Array<{ id: CategoryId; icon: React.ReactNode }> = [
   { id: 'engineering', icon: <Wrench className="w-4 h-4 text-[#F05A0A] dark:text-cyan-400" /> },
   { id: 'cybersecurity', icon: <Lock className="w-4 h-4 text-[#F05A0A] dark:text-cyan-400" /> },
   { id: 'digital', icon: <Binary className="w-4 h-4 text-[#F05A0A] dark:text-cyan-400" /> },
+  { id: 'languages', icon: <Languages className="w-4 h-4 text-[#F05A0A] dark:text-cyan-400" /> },
+  { id: 'kids', icon: <BookOpen className="w-4 h-4 text-[#F05A0A] dark:text-cyan-400" /> },
+  { id: 'math', icon: <Calculator className="w-4 h-4 text-[#F05A0A] dark:text-cyan-400" /> },
 ];
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, focusSection }: HomePageProps) {
   const { t } = useTranslation();
   const { uiLanguage } = useTheme();
   const [topicInput, setTopicInput] = useState('');
@@ -50,6 +61,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
   useEffect(() => {
     getRecentlyViewedLessons(3).then(setRecentLessons);
   }, []);
+
+  useEffect(() => {
+    if (focusSection === 'about') {
+      const el = document.getElementById('about-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [focusSection]);
 
   const suggestedTopics = t('hero.suggestedTopics', { returnObjects: true }) as string[];
   const howItWorksItems = t('home.howItWorksItems', { returnObjects: true }) as Array<{
@@ -330,6 +350,85 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section
+        id="about-section"
+        className="scroll-mt-24 pt-2"
+        aria-labelledby="about-heading"
+      >
+        <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-[#141C30] border border-[#E8E5E2] dark:border-slate-800 shadow-[0_6px_24px_-6px_rgba(25,25,25,0.06)] dark:shadow-none grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <BrandLogo markSize={40} textClassName="text-xl sm:text-2xl font-bold tracking-tight" />
+            <div className="space-y-2">
+              <h2
+                id="about-heading"
+                className="font-display text-xl sm:text-2xl font-bold text-[#191919] dark:text-slate-100"
+              >
+                {t('home.about.title')}
+              </h2>
+              <p className="text-sm sm:text-base text-[#707987] dark:text-slate-300 leading-relaxed max-w-2xl">
+                {t('home.about.subtitle')}
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 divide-y divide-[#E8E5E2] dark:divide-slate-800 border-t lg:border-t-0 lg:border-l border-[#E8E5E2] dark:border-slate-800 pt-5 lg:pt-0 lg:pl-8">
+            <div className="pb-4 flex items-center gap-3.5">
+              <span className="p-2.5 rounded-lg bg-[#FFF0E5] dark:bg-slate-800 text-[#F05A0A] dark:text-cyan-400 shrink-0">
+                <Code2 className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#89909B] dark:text-slate-400">
+                  {t('home.about.developersLabel')}
+                </p>
+                <p className="text-sm font-semibold text-[#191919] dark:text-slate-100 truncate">
+                  {t('home.about.developersValue')}
+                </p>
+              </div>
+            </div>
+
+            <div className="py-4 flex items-center gap-3.5">
+              <span className="p-2.5 rounded-lg bg-[#FFF0E5] dark:bg-slate-800 text-[#F05A0A] dark:text-cyan-400 shrink-0">
+                <Mail className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#89909B] dark:text-slate-400">
+                  {t('home.about.emailLabel')}
+                </p>
+                <a
+                  href={`mailto:${t('home.about.emailValue')}`}
+                  className="text-sm font-semibold text-[#F05A0A] dark:text-cyan-300 hover:underline break-all"
+                >
+                  {t('home.about.emailValue')}
+                </a>
+              </div>
+            </div>
+
+            <div className="pt-4 flex items-center gap-3.5">
+              <span className="p-2.5 rounded-lg bg-[#FFF0E5] dark:bg-slate-800 text-[#F05A0A] dark:text-cyan-400 shrink-0">
+                <ExternalLink className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#89909B] dark:text-slate-400">
+                  {t('home.about.instagramLabel')}
+                </p>
+                <a
+                  href={t('home.about.instagramUrl')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F05A0A] dark:text-cyan-300 hover:underline break-all"
+                >
+                  <span>{t('home.about.instagramHandle')}</span>
+                  <span className="text-xs font-normal text-[#707987] dark:text-slate-400">
+                    ({t('home.about.instagramUrl')})
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>

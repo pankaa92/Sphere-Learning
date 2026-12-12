@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LessonLanguage } from '../types/lesson';
 import {
   getAvailableVoicesForLanguage,
+  isKnownFemaleVoice,
   isSpeechSynthesisSupported,
   selectBestVoice,
   splitIntoSentences,
@@ -20,6 +21,7 @@ interface UseSpeechNarrationOptions {
 }
 
 const VOICE_STORAGE_KEY = 'learnsphere_preferred_voice_uri';
+const VOICE_USER_CHOSEN_KEY = 'learnsphere_voice_user_chosen';
 
 export function useSpeechNarration({
   sceneId,
@@ -36,7 +38,8 @@ export function useSpeechNarration({
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURIState] = useState<string>(() => {
     try {
-      return localStorage.getItem(VOICE_STORAGE_KEY) || '';
+      const manuallyChosen = localStorage.getItem(VOICE_USER_CHOSEN_KEY) === '1';
+      return manuallyChosen ? localStorage.getItem(VOICE_STORAGE_KEY) || '' : '';
     } catch {
       return '';
     }
@@ -44,7 +47,7 @@ export function useSpeechNarration({
 
   const sentences =
     subtitleSentences && subtitleSentences.length > 0
-      ? subtitleSentences
+      ? subtitleSentences.flatMap((s) => splitIntoSentences(s))
       : splitIntoSentences(narrationScript);
 
   const sessionTokenRef = useRef<number>(0);
@@ -54,6 +57,9 @@ export function useSpeechNarration({
   onCompleteRef.current = onNarrationComplete;
   const selectedVoiceRef = useRef(selectedVoiceURI);
   selectedVoiceRef.current = selectedVoiceURI;
+  // Retain active SpeechSynthesisUtterance reference to prevent mobile/Chrome GC from dropping `onend`
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const interruptTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!supported) return;
@@ -61,28 +67,54 @@ export function useSpeechNarration({
       const list = getAvailableVoicesForLanguage(language);
       setVoices(list);
       if (list.length > 0) {
-        const currentMatches = list.some((v) => v.voiceURI === selectedVoiceRef.current);
+        let manuallyChosen = false;
+        try {
+          manuallyChosen = localStorage.getItem(VOICE_USER_CHOSEN_KEY) === '1';
+        } catch {
+          manuallyChosen = false;
+        }
+        const currentMatches =
+          manuallyChosen && list.some((v) => v.voiceURI === selectedVoiceRef.current);
         if (!currentMatches) {
           const best = selectBestVoice(language);
-          if (best) setSelectedVoiceURIState(best.voiceURI);
+          if (best) {
+            setSelectedVoiceURIState(best.voiceURI);
+            selectedVoiceRef.current = best.voiceURI;
+          }
         }
       }
     };
+
     refreshVoices();
-    window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+    // iOS Safari and Android WebView sometimes populate voices asynchronously without firing voiceschanged
+    const pollA = window.setTimeout(refreshVoices, 250);
+    const pollB = window.setTimeout(refreshVoices, 900);
     return () => {
-      window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices);
+      window.speechSynthesis.removeEventListener?.('voiceschanged', refreshVoices);
+      window.clearTimeout(pollA);
+      window.clearTimeout(pollB);
     };
   }, [supported, language]);
 
   // Clean up speech whenever scene changes or unmounts; NEVER auto-play on mount
   useEffect(() => {
     sessionTokenRef.current += 1;
+    if (interruptTimerRef.current !== null) {
+      window.clearTimeout(interruptTimerRef.current);
+      interruptTimerRef.current = null;
+    }
+    activeUtteranceRef.current = null;
     stopAllSpeech();
     setStatus('idle');
     setActiveSentenceIndex(0);
     return () => {
       sessionTokenRef.current += 1;
+      if (interruptTimerRef.current !== null) {
+        window.clearTimeout(interruptTimerRef.current);
+        interruptTimerRef.current = null;
+      }
+      activeUtteranceRef.current = null;
       stopAllSpeech();
     };
   }, [sceneId, language]);
@@ -92,6 +124,7 @@ export function useSpeechNarration({
     selectedVoiceRef.current = uri;
     try {
       localStorage.setItem(VOICE_STORAGE_KEY, uri);
+      localStorage.setItem(VOICE_USER_CHOSEN_KEY, '1');
     } catch {
       // Ignore storage failures
     }
@@ -100,12 +133,27 @@ export function useSpeechNarration({
   const speakFromIndex = useCallback(
     (startIndex: number) => {
       if (!supported || sentences.length === 0) return;
-      stopAllSpeech();
+
+      if (interruptTimerRef.current !== null) {
+        window.clearTimeout(interruptTimerRef.current);
+        interruptTimerRef.current = null;
+      }
+
+      const wasActive =
+        window.speechSynthesis.speaking ||
+        window.speechSynthesis.pending ||
+        window.speechSynthesis.paused;
+
+      if (wasActive) {
+        stopAllSpeech();
+      }
+
       const token = ++sessionTokenRef.current;
 
       const speakNext = (idx: number) => {
         if (token !== sessionTokenRef.current) return;
         if (idx >= sentences.length) {
+          activeUtteranceRef.current = null;
           setStatus('ended');
           setActiveSentenceIndex(0);
           onCompleteRef.current?.();
@@ -116,11 +164,19 @@ export function useSpeechNarration({
         setStatus('playing');
 
         const utterance = new SpeechSynthesisUtterance(sentences[idx]);
+        activeUtteranceRef.current = utterance;
         utterance.lang = language === 'hi' ? 'hi-IN' : 'en-US';
         utterance.rate = speedRef.current;
 
         const voice = selectBestVoice(language, selectedVoiceRef.current);
-        if (voice) utterance.voice = voice;
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || utterance.lang;
+          // Keep known female voices natural; slightly brighten generic fallback voices
+          utterance.pitch = isKnownFemaleVoice(voice) ? 1.0 : 1.08;
+        } else {
+          utterance.pitch = 1.08;
+        }
 
         utterance.onboundary = () => {
           if (token === sessionTokenRef.current) {
@@ -134,16 +190,38 @@ export function useSpeechNarration({
           }
         };
 
-        utterance.onerror = () => {
+        utterance.onerror = (event: SpeechSynthesisErrorEvent) => {
+          // Ignore intentional cancellations triggered by switching scenes or pausing
+          if (event?.error === 'canceled' || event?.error === 'interrupted') {
+            return;
+          }
           if (token === sessionTokenRef.current) {
+            activeUtteranceRef.current = null;
             setStatus('idle');
           }
         };
 
+        // Ensure Chrome paused queues are cleared cleanly before speaking
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch {
+          // Ignore
+        }
         window.speechSynthesis.speak(utterance);
       };
 
-      speakNext(startIndex);
+      // Only defer slightly if interrupting active speech (fixes Android Chrome cancel+speak race),
+      // while speaking synchronously on initial tap so iOS Safari grants user-gesture audio unlock.
+      if (wasActive) {
+        interruptTimerRef.current = window.setTimeout(() => {
+          interruptTimerRef.current = null;
+          speakNext(startIndex);
+        }, 50);
+      } else {
+        speakNext(startIndex);
+      }
     },
     [supported, sentences, language],
   );
@@ -152,32 +230,56 @@ export function useSpeechNarration({
     (voiceURI: string, sampleText: string) => {
       if (!supported) return;
       sessionTokenRef.current += 1;
-      stopAllSpeech();
+      const token = sessionTokenRef.current;
+      const wasActive =
+        window.speechSynthesis.speaking ||
+        window.speechSynthesis.pending ||
+        window.speechSynthesis.paused;
+      if (wasActive) stopAllSpeech();
       setStatus('idle');
-      const utterance = new SpeechSynthesisUtterance(sampleText);
-      utterance.lang = language === 'hi' ? 'hi-IN' : 'en-US';
-      utterance.rate = speedRef.current;
-      const voice = selectBestVoice(language, voiceURI);
-      if (voice) utterance.voice = voice;
-      window.speechSynthesis.speak(utterance);
+
+      const runPreview = () => {
+        if (token !== sessionTokenRef.current) return;
+        const utterance = new SpeechSynthesisUtterance(sampleText);
+        activeUtteranceRef.current = utterance;
+        utterance.lang = language === 'hi' ? 'hi-IN' : 'en-US';
+        utterance.rate = speedRef.current;
+        const voice = selectBestVoice(language, voiceURI);
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || utterance.lang;
+          utterance.pitch = isKnownFemaleVoice(voice) ? 1.0 : 1.08;
+        }
+        utterance.onend = () => {
+          if (token === sessionTokenRef.current) {
+            activeUtteranceRef.current = null;
+          }
+        };
+        window.speechSynthesis.speak(utterance);
+      };
+
+      if (wasActive) {
+        window.setTimeout(runPreview, 50);
+      } else {
+        runPreview();
+      }
     },
     [supported, language],
   );
 
   const play = useCallback(() => {
     if (!supported) return;
-    if (status === 'paused') {
-      window.speechSynthesis.resume();
-      setStatus('playing');
-      return;
-    }
+    // Always re-speak from current activeSentenceIndex rather than relying on
+    // speechSynthesis.resume(), which silently drops audio on Android Chrome and iOS Safari.
     speakFromIndex(status === 'ended' ? 0 : activeSentenceIndex);
   }, [supported, status, speakFromIndex, activeSentenceIndex]);
 
   const pause = useCallback(() => {
     if (!supported) return;
     if (status === 'playing') {
-      window.speechSynthesis.pause();
+      sessionTokenRef.current += 1;
+      activeUtteranceRef.current = null;
+      stopAllSpeech();
       setStatus('paused');
     }
   }, [supported, status]);
@@ -189,6 +291,11 @@ export function useSpeechNarration({
 
   const stop = useCallback(() => {
     sessionTokenRef.current += 1;
+    if (interruptTimerRef.current !== null) {
+      window.clearTimeout(interruptTimerRef.current);
+      interruptTimerRef.current = null;
+    }
+    activeUtteranceRef.current = null;
     stopAllSpeech();
     setStatus('idle');
     setActiveSentenceIndex(0);

@@ -25,6 +25,9 @@ const FILTER_CATEGORIES: Array<'all' | CategoryId> = [
   'engineering',
   'cybersecurity',
   'digital',
+  'languages',
+  'kids',
+  'math',
 ];
 
 export function ExplorePage({

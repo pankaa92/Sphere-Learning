@@ -33,10 +33,21 @@ export function MathProcess2D({
   const curveStroke = isDark ? '#6366F1' : '#F05A0A';
   const pulseColor = isDark ? '#22D3EE' : '#F4770B';
 
+  const positioned = nodes.slice(0, 6).map((node, idx) => ({
+    ...node,
+    cx: node.x ?? 160 + (idx * 480) / Math.max(nodes.length - 1, 1),
+    cy: node.y ?? (idx % 2 === 0 ? 185 : 295),
+  }));
+
+  const minY = Math.min(...positioned.map((n) => n.cy), isTrilateration ? 110 : 145);
+  const maxY = Math.max(...positioned.map((n) => n.cy), isTrilateration ? 320 : 250);
+  const vbY = visualData.formula ? 8 : Math.max(18, Math.floor(minY - 56));
+  const vbH = Math.max(300, Math.ceil(maxY + 78) - vbY);
+
   return (
     <svg
       key={restartKey}
-      viewBox="0 0 800 460"
+      viewBox={`35 ${vbY} 730 ${vbH}`}
       className="w-full h-full select-none"
       role="img"
       aria-label="Mathematical & Scientific Process Visualization"
@@ -53,19 +64,19 @@ export function MathProcess2D({
 
       {/* Formula bar */}
       {visualData.formula && (
-        <g transform="translate(400, 36)">
+        <g transform="translate(400, 34)">
           <rect
-            x="-200"
+            x="-215"
             y="-18"
-            width="400"
-            height="32"
-            rx="8"
+            width="430"
+            height="36"
+            rx="9"
             className="fill-white dark:fill-[#141C30] stroke-[#F05A0A]/40 dark:stroke-indigo-500/40"
           />
           <text
-            y="3"
+            y="4"
             textAnchor="middle"
-            className="fill-[#F05A0A] dark:fill-cyan-300 text-[13px] font-mono-tech font-medium"
+            className="fill-[#F05A0A] dark:fill-cyan-300 text-[14px] font-mono-tech font-semibold"
           >
             {visualData.formula}
           </text>
@@ -75,9 +86,9 @@ export function MathProcess2D({
       {isTrilateration ? (
         <g>
           {[
-            { cx: 295, cy: 190, r: 120, color: circlePalette[0] },
-            { cx: 485, cy: 195, r: 125, color: circlePalette[1] },
-            { cx: 390, cy: 315, r: 115, color: circlePalette[2] },
+            { cx: 295, cy: 190, r: 128, color: circlePalette[0] },
+            { cx: 485, cy: 195, r: 134, color: circlePalette[1] },
+            { cx: 390, cy: 310, r: 122, color: circlePalette[2] },
           ].map((c, idx) => (
             <circle
               key={idx}
@@ -85,9 +96,9 @@ export function MathProcess2D({
               cy={c.cy}
               r={c.r}
               fill={c.color}
-              fillOpacity="0.07"
+              fillOpacity="0.08"
               stroke={c.color}
-              strokeWidth="2"
+              strokeWidth="2.4"
               strokeDasharray={isPlaying && !reducedMotion ? '8 6' : undefined}
               className={isPlaying && !reducedMotion ? 'animate-dash-flow' : ''}
             />
@@ -96,17 +107,17 @@ export function MathProcess2D({
       ) : (
         <g>
           <path
-            d="M 100 245 Q 190 120 280 245 T 460 245 T 640 245 T 720 245"
+            d="M 95 235 Q 190 105 285 235 T 475 235 T 665 235 L 725 235"
             fill="none"
             stroke={curveStroke}
-            strokeWidth="2.5"
+            strokeWidth="3"
           />
           {isPlaying && !reducedMotion && (
-            <circle r="6" fill={pulseColor}>
+            <circle r="7" fill={pulseColor}>
               <animateMotion
                 dur={`${dur}s`}
                 repeatCount="indefinite"
-                path="M 100 245 Q 190 120 280 245 T 460 245 T 640 245 T 720 245"
+                path="M 95 235 Q 190 105 285 235 T 475 235 T 665 235 L 725 235"
               />
             </circle>
           )}
@@ -114,45 +125,43 @@ export function MathProcess2D({
       )}
 
       {/* Plot Nodes */}
-      {nodes.slice(0, 6).map((node, idx) => {
-        const cx = node.x ?? 160 + (idx * 480) / Math.max(nodes.length - 1, 1);
-        const cy = node.y ?? (idx % 2 === 0 ? 185 : 295);
+      {positioned.map((node) => {
         const isSelected = selectedNodeId === node.id;
         const isFix = node.role === 'output';
         return (
           <g
             key={node.id}
-            transform={`translate(${cx}, ${cy})`}
+            transform={`translate(${node.cx}, ${node.cy})`}
             onClick={() => onSelectNode(isSelected ? null : node)}
             className="cursor-pointer"
           >
             <circle
-              r={isFix ? 18 : 14}
+              r={isFix ? 21 : 16}
               className="fill-white dark:fill-[#141C30]"
               stroke={isSelected ? pulseColor : isFix ? '#10B981' : curveStroke}
-              strokeWidth={isSelected ? 3 : 2}
+              strokeWidth={isSelected ? 3.2 : 2.2}
             />
-            <circle r={5} fill={isFix ? '#10B981' : pulseColor} />
+            <circle r={6} fill={isFix ? '#10B981' : pulseColor} />
             <rect
-              x="-66"
-              y="22"
-              width="132"
-              height="38"
-              rx="8"
+              x="-74"
+              y="24"
+              width="148"
+              height="42"
+              rx="9"
               className="fill-white/95 dark:fill-[#141C30]/95 stroke-[#E8E5E2] dark:stroke-slate-700"
             />
             <text
-              y="38"
+              y="42"
               textAnchor="middle"
-              className="fill-[#191919] dark:fill-slate-100 text-[11px] font-semibold"
+              className="fill-[#191919] dark:fill-slate-100 text-[12px] font-bold"
             >
               {node.label.slice(0, 18)}
             </text>
             {node.sublabel && (
               <text
-                y="52"
+                y="57"
                 textAnchor="middle"
-                className="fill-[#707987] dark:fill-slate-400 text-[9.5px] font-mono-tech"
+                className="fill-[#707987] dark:fill-slate-400 text-[10px] font-mono-tech"
               >
                 {node.sublabel.slice(0, 20)}
               </text>

@@ -39,12 +39,22 @@ export function ProcessFlow2D({
 
   const items = fallbackNodes.slice(0, 6);
   const cols = items.length <= 4 ? items.length : Math.ceil(items.length / 2);
+  const nodeScale = items.length <= 3 ? 1.38 : items.length === 4 ? 1.25 : 1.15;
 
   const positioned = items.map((item, idx) => {
     const row = items.length <= 4 ? 0 : Math.floor(idx / cols);
     const col = items.length <= 4 ? idx : idx % cols;
-    const x = cols === 1 ? 400 : 145 + (col * 510) / Math.max(cols - 1, 1);
-    const y = items.length <= 4 ? 200 : row === 0 ? 148 : 308;
+    const x =
+      cols === 1
+        ? 400
+        : cols === 2
+          ? col === 0
+            ? 230
+            : 570
+          : cols === 3
+            ? 135 + col * 265
+            : 100 + col * 200;
+    const y = items.length <= 4 ? 138 : row === 0 ? 116 : 276;
     return { ...item, cx: item.x ?? x, cy: item.y ?? y };
   });
 
@@ -58,10 +68,24 @@ export function ProcessFlow2D({
           label: idx === 0 ? 'text' : `step ${idx + 1}`,
         }));
 
+  const hasBubble = positioned.some((n) => n.role === 'input' && Boolean(n.sublabel));
+  const minX = Math.min(...positioned.map((n) => n.cx));
+  const maxX = Math.max(...positioned.map((n) => n.cx));
+  const minY = Math.min(...positioned.map((n) => n.cy));
+  const maxY = Math.max(...positioned.map((n) => n.cy));
+
+  const topPad = hasBubble ? Math.round(92 * nodeScale) : Math.round(52 * nodeScale);
+  const bottomPad = Math.round(56 * nodeScale) + 34;
+  const vbX = Math.max(0, Math.min(28, Math.floor(minX - 106)));
+  const vbRight = Math.min(800, Math.max(772, Math.ceil(maxX + 106)));
+  const vbY = Math.max(0, Math.floor(minY - topPad));
+  const vbBottom = Math.ceil(maxY + bottomPad);
+  const vbH = Math.max(210, vbBottom - vbY);
+
   return (
     <svg
       key={restartKey}
-      viewBox="0 0 800 440"
+      viewBox={`${vbX} ${vbY} ${vbRight - vbX} ${vbH}`}
       className="w-full h-full select-none"
       role="img"
       aria-label="Process Flowchart Diagram"
@@ -78,9 +102,9 @@ export function ProcessFlow2D({
             key={`${curr.id}-${next.id}-${idx}`}
             id={`proc-iso-path-${idx}`}
             x1={curr.cx}
-            y1={curr.cy + 14}
+            y1={curr.cy + 2}
             x2={next.cx}
-            y2={next.cy + 14}
+            y2={next.cy + 2}
             label={link.label ?? 'flow'}
             isDark={isDark}
             isPlaying={isPlaying}
@@ -88,6 +112,8 @@ export function ProcessFlow2D({
             reducedMotion={reducedMotion}
             delayIdx={idx}
             bent={sameRow && items.length <= 4}
+            bendOffset={96}
+            nodeOffset={Math.round(44 * nodeScale)}
           />
         );
       })}
@@ -104,6 +130,7 @@ export function ProcessFlow2D({
             reducedMotion={reducedMotion}
             isSelected={isSelected}
             onSelect={() => onSelectNode(isSelected ? null : node)}
+            scale={nodeScale}
           />
         );
       })}

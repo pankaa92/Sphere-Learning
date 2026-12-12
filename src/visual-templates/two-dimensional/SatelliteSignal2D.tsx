@@ -34,9 +34,15 @@ export function SatelliteSignal2D({
     (r, idx) => ({
       ...r,
       cx: r.x ?? (receivers.length <= 1 ? 400 : 220 + idx * 360),
-      cy: r.y ?? 340,
+      cy: r.y ?? 316,
     }),
   );
+
+  const minSatY = Math.min(...positionedSats.map((s) => s.cy), 72);
+  const maxRxY = Math.max(...positionedRx.map((r) => r.cy), 316);
+  const vbY = Math.max(0, Math.floor(minSatY - 54));
+  const vbBottom = Math.ceil(maxRxY + 56);
+  const vbH = Math.max(320, vbBottom - vbY);
 
   const dur = Math.max(0.9, 2.0 / speed);
   const signalColor = isDark ? '#22D3EE' : '#F05A0A';
@@ -45,7 +51,7 @@ export function SatelliteSignal2D({
   return (
     <svg
       key={restartKey}
-      viewBox="0 0 800 460"
+      viewBox={`20 ${vbY} 760 ${vbH}`}
       className="w-full h-full select-none"
       role="img"
       aria-label="Satellite Signal Transmission Diagram"
@@ -59,28 +65,28 @@ export function SatelliteSignal2D({
 
       {/* Orbital arc */}
       <path
-        d="M 40 165 Q 400 15 760 165"
+        d="M 40 155 Q 400 12 760 155"
         fill="none"
         stroke={orbitStroke}
         strokeOpacity="0.35"
         strokeDasharray="6 6"
-        strokeWidth="1.5"
+        strokeWidth="1.7"
       />
 
       {/* Earth curvature horizon */}
       <path
-        d="M -40 460 Q 400 265 840 460 Z"
+        d="M -40 430 Q 400 245 840 430 Z"
         fill="url(#earthArcGrad)"
         stroke={signalColor}
         strokeOpacity="0.35"
-        strokeWidth="1.5"
+        strokeWidth="1.7"
       />
 
       {/* Signal beams */}
       {positionedSats.map((sat, sIdx) => {
         const target = positionedRx[sIdx % positionedRx.length];
         const pathId = `sat-beam-${sIdx}`;
-        const d = `M ${sat.cx} ${sat.cy + 20} L ${target.cx} ${target.cy - 22}`;
+        const d = `M ${sat.cx} ${sat.cy + 24} L ${target.cx} ${target.cy - 26}`;
 
         return (
           <g key={sat.id}>
@@ -88,19 +94,19 @@ export function SatelliteSignal2D({
               id={pathId}
               d={d}
               stroke={signalColor}
-              strokeWidth="1.8"
-              strokeOpacity="0.45"
+              strokeWidth="2.1"
+              strokeOpacity="0.48"
               strokeDasharray="6 6"
             />
             {isPlaying && !reducedMotion && (
               <>
-                <circle r="4.5" fill={signalColor}>
+                <circle r="5.5" fill={signalColor}>
                   <animateMotion dur={`${dur}s`} begin={`${sIdx * 0.4}s`} repeatCount="indefinite">
                     <mpath href={`#${pathId}`} />
                   </animateMotion>
                 </circle>
-                <circle cx={sat.cx} cy={sat.cy + 16} r="8" fill="none" stroke={signalColor} strokeOpacity="0.6">
-                  <animate attributeName="r" values="8;38" dur={`${dur}s`} begin={`${sIdx * 0.4}s`} repeatCount="indefinite" />
+                <circle cx={sat.cx} cy={sat.cy + 20} r="10" fill="none" stroke={signalColor} strokeOpacity="0.6">
+                  <animate attributeName="r" values="10;46" dur={`${dur}s`} begin={`${sIdx * 0.4}s`} repeatCount="indefinite" />
                   <animate attributeName="stroke-opacity" values="0.7;0" dur={`${dur}s`} begin={`${sIdx * 0.4}s`} repeatCount="indefinite" />
                 </circle>
               </>
@@ -115,7 +121,7 @@ export function SatelliteSignal2D({
         return (
           <g
             key={sat.id}
-            transform={`translate(${sat.cx}, ${sat.cy})`}
+            transform={`translate(${sat.cx}, ${sat.cy}) scale(1.24)`}
             onClick={() => onSelectNode(isSelected ? null : sat)}
             className="cursor-pointer"
           >
@@ -135,7 +141,7 @@ export function SatelliteSignal2D({
             <text
               y="-22"
               textAnchor="middle"
-              className="fill-[#191919] dark:fill-slate-100 text-[12px] font-semibold"
+              className="fill-[#191919] dark:fill-slate-100 text-[11.5px] font-bold"
             >
               {sat.label.slice(0, 16)}
             </text>
@@ -143,7 +149,7 @@ export function SatelliteSignal2D({
               <text
                 y="34"
                 textAnchor="middle"
-                className="fill-[#F05A0A] dark:fill-cyan-300 text-[10px] font-mono-tech"
+                className="fill-[#F05A0A] dark:fill-cyan-300 text-[9.5px] font-mono-tech"
               >
                 {sat.sublabel.slice(0, 18)}
               </text>
@@ -158,24 +164,24 @@ export function SatelliteSignal2D({
         return (
           <g
             key={rx.id}
-            transform={`translate(${rx.cx}, ${rx.cy})`}
+            transform={`translate(${rx.cx}, ${rx.cy}) scale(1.18)`}
             onClick={() => onSelectNode(isSelected ? null : rx)}
             className="cursor-pointer"
           >
             <rect
-              x="-58"
-              y="-24"
-              width="116"
-              height="48"
+              x="-60"
+              y="-25"
+              width="120"
+              height="50"
               rx="10"
               className="fill-white dark:fill-[#141C30]"
               stroke={isSelected ? signalColor : orbitStroke}
-              strokeWidth={isSelected ? 2.6 : 1.6}
+              strokeWidth={isSelected ? 2.6 : 1.7}
             />
             <text
               y="-2"
               textAnchor="middle"
-              className="fill-[#191919] dark:fill-slate-100 text-[12px] font-semibold"
+              className="fill-[#191919] dark:fill-slate-100 text-[12px] font-bold"
             >
               {rx.label.slice(0, 16)}
             </text>

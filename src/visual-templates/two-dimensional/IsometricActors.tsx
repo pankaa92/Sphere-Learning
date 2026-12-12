@@ -9,11 +9,12 @@ interface IsometricActorProps {
   isSelected: boolean;
   onSelect: () => void;
   speechText?: string;
+  scale?: number;
 }
 
 /**
- * Editorial 2.5D isometric actors & labeled packet connectors inspired by visual system atlases.
- * Every actor responds to selection, theme, and playback state cleanly in SVG.
+ * Editorial 2.5D isometric actors & labeled packet connectors sized generously
+ * to command the visual stage with crisp readability on desktop and mobile.
  */
 export function IsometricActorNode({
   node,
@@ -23,6 +24,7 @@ export function IsometricActorNode({
   isSelected,
   onSelect,
   speechText,
+  scale = 1.28,
 }: IsometricActorProps) {
   const ink = isDark ? '#E2E8F0' : '#1E242E';
   const selectRing = isDark ? '#22D3EE' : '#F05A0A';
@@ -33,7 +35,6 @@ export function IsometricActorNode({
       `${node.label} ${node.sublabel ?? ''}`,
     );
 
-  // Palette tuned for Warm Ivory + Vibrant Orange light mode & Indigo/Cyan dark mode
   const cubeColors = (() => {
     if (role === 'core') {
       return isDark
@@ -63,6 +64,8 @@ export function IsometricActorNode({
   const rawBubble = speechText ?? (role === 'input' ? node.sublabel : undefined);
   const bubble = rawBubble ? rawBubble.replace(/^["'“”]+|["'“”]+$/g, '').trim() : undefined;
   const floatAnim = isPlaying && !reducedMotion && (role === 'core' || isSelected);
+  const labelOffset = Math.round((isHuman ? 48 : 54) * scale);
+  const sublabelOffset = labelOffset + 17;
 
   return (
     <g
@@ -70,220 +73,212 @@ export function IsometricActorNode({
       onClick={onSelect}
       className="cursor-pointer group"
     >
-      {/* Active selection halo */}
-      {isSelected && (
+      {/* Scaled Actor Artwork */}
+      <g transform={`scale(${scale})`}>
+        {/* Active selection halo */}
+        {isSelected && (
+          <ellipse
+            cx="0"
+            cy="14"
+            rx="54"
+            ry="24"
+            fill="none"
+            stroke={selectRing}
+            strokeWidth="2.2"
+            strokeDasharray="5 4"
+          />
+        )}
+
+        {/* Ground shadow */}
         <ellipse
           cx="0"
-          cy="14"
-          rx="54"
-          ry="24"
-          fill="none"
-          stroke={selectRing}
-          strokeWidth="2.2"
-          strokeDasharray="5 4"
+          cy="26"
+          rx={isHuman ? 18 : 42}
+          ry={isHuman ? 6 : 16}
+          fill={isDark ? '#020617' : '#191919'}
+          fillOpacity={isDark ? 0.5 : 0.08}
         />
-      )}
 
-      {/* Ground shadow */}
-      <ellipse
-        cx="0"
-        cy="26"
-        rx={isHuman ? 18 : 42}
-        ry={isHuman ? 6 : 16}
-        fill={isDark ? '#020617' : '#191919'}
-        fillOpacity={isDark ? 0.5 : 0.08}
-      />
+        {/* Main Isometric Artwork */}
+        <g>
+          {floatAnim && (
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 0; 0 -4; 0 0"
+              dur="3.2s"
+              repeatCount="indefinite"
+            />
+          )}
 
-      {/* Optional Speech Callout Bubble above input/actor */}
+          {isHuman ? (
+            /* Illustrated Human / Client Character */
+            <g transform="translate(0, -10)">
+              <rect x="-7" y="14" width="6" height="16" rx="2.5" fill="#334155" stroke={ink} strokeWidth="1.4" />
+              <rect x="1" y="14" width="6" height="16" rx="2.5" fill="#334155" stroke={ink} strokeWidth="1.4" />
+              <path
+                d="M -11 -4 C -11 -10 11 -10 11 -4 L 12 15 L -12 15 Z"
+                fill={isDark ? '#6366F1' : '#E7D5BA'}
+                stroke={ink}
+                strokeWidth="1.6"
+              />
+              <line x1="0" y1="-6" x2="0" y2="15" stroke={ink} strokeWidth="1.1" strokeOpacity="0.45" />
+              <rect x="-15" y="-4" width="5" height="15" rx="2.5" fill={isDark ? '#4F46E5' : '#DFC7A4'} stroke={ink} strokeWidth="1.4" />
+              <rect x="10" y="-4" width="5" height="15" rx="2.5" fill={isDark ? '#4F46E5' : '#DFC7A4'} stroke={ink} strokeWidth="1.4" />
+              <circle cx="0" cy="-19" r="9.5" fill="#F3C9A5" stroke={ink} strokeWidth="1.6" />
+              <path
+                d="M -9.5 -20 C -9 -30 9 -30 9.5 -20 C 6 -25 -6 -25 -9.5 -20 Z"
+                fill="#3A2E28"
+                stroke={ink}
+                strokeWidth="1.2"
+              />
+              <circle cx="-3" cy="-18.5" r="1.1" fill={ink} />
+              <circle cx="3" cy="-18.5" r="1.1" fill={ink} />
+            </g>
+          ) : role === 'storage' ? (
+            /* Isometric Cylinder Database Drum */
+            <g transform="translate(0, -6)">
+              <path
+                d="M -34 -8 L -34 18 A 34 14 0 0 0 34 18 L 34 -8 Z"
+                fill={cubeColors.left}
+                stroke={ink}
+                strokeWidth="1.6"
+              />
+              <path
+                d="M -34 4 A 34 13 0 0 0 34 4"
+                fill="none"
+                stroke={ink}
+                strokeWidth="1.2"
+                strokeOpacity="0.45"
+              />
+              <ellipse
+                cx="0"
+                cy="-8"
+                rx="34"
+                ry="14"
+                fill={cubeColors.top}
+                stroke={ink}
+                strokeWidth="1.6"
+              />
+              <ellipse cx="0" cy="-8" rx="19" ry="7.5" fill={cubeColors.badge} stroke={ink} strokeWidth="1" strokeOpacity="0.4" />
+            </g>
+          ) : (
+            /* 2.5D Isometric Architectural Cube / Processor Block */
+            <g transform="translate(0, -6)">
+              <polygon
+                points="-44,-6 0,16 0,38 -44,16"
+                fill={cubeColors.left}
+                stroke={ink}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <polygon
+                points="44,-6 0,16 0,38 44,16"
+                fill={cubeColors.right}
+                stroke={ink}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <polygon
+                points="0,-28 44,-6 0,16 -44,-6"
+                fill={cubeColors.top}
+                stroke={ink}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <ellipse
+                cx="0"
+                cy="-6"
+                rx="22"
+                ry="11"
+                fill={cubeColors.badge}
+                stroke={ink}
+                strokeWidth="1.1"
+                strokeOpacity="0.35"
+              />
+              {role === 'core' && (
+                <g transform="translate(0, -6)">
+                  <path
+                    d="M 0 -7 L 2.2 -1.8 L 8 0 L 2.2 1.8 L 0 7 L -2.2 1.8 L -8 0 L -2.2 -1.8 Z"
+                    fill="none"
+                    stroke={cubeColors.emblem}
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  >
+                    {isPlaying && !reducedMotion && (
+                      <animateTransform
+                        attributeName="transform"
+                        type="rotate"
+                        from="0"
+                        to="360"
+                        dur="9s"
+                        repeatCount="indefinite"
+                      />
+                    )}
+                  </path>
+                  <circle cx="10" cy="0" r="1.4" fill={cubeColors.emblem} />
+                </g>
+              )}
+              {role === 'security' && (
+                <g transform="translate(0, -6)">
+                  <rect x="-5" y="-2" width="10" height="7" rx="1.5" fill={cubeColors.emblem} />
+                  <path d="M -3 -2 V -5 A 3 3 0 0 1 3 -5 V -2" fill="none" stroke={cubeColors.emblem} strokeWidth="1.6" />
+                </g>
+              )}
+              {(role === 'process' || role === 'output' || role === 'input') && (
+                <g transform="translate(0, -6)">
+                  <circle cx="-6" cy="0" r="2.2" fill={cubeColors.emblem} />
+                  <circle cx="0" cy="0" r="2.2" fill={cubeColors.emblem} fillOpacity="0.65" />
+                  <circle cx="6" cy="0" r="2.2" fill={cubeColors.emblem} fillOpacity="0.35" />
+                </g>
+              )}
+            </g>
+          )}
+        </g>
+      </g>
+
+      {/* Crisp Speech Callout Bubble above input/actor */}
       {bubble && (
-        <g transform="translate(0, -64)">
+        <g transform={`translate(0, ${Math.round(-68 * scale)})`}>
           <rect
-            x="-78"
-            y="-18"
-            width="156"
-            height="25"
-            rx="6"
+            x="-88"
+            y="-20"
+            width="176"
+            height="28"
+            rx="7"
             className="fill-white dark:fill-[#141C30] stroke-[#CBD5E1] dark:stroke-slate-600"
-            strokeWidth="1.2"
+            strokeWidth="1.3"
           />
           <path
-            d="M -5 7 L 0 13 L 5 7 Z"
+            d="M -6 8 L 0 15 L 6 8 Z"
             className="fill-white dark:fill-[#141C30] stroke-[#CBD5E1] dark:stroke-slate-600"
-            strokeWidth="1"
+            strokeWidth="1.1"
           />
           <text
             y="-2"
             textAnchor="middle"
-            className="fill-[#191919] dark:fill-slate-100 text-[10.5px] font-medium"
+            className="fill-[#191919] dark:fill-slate-100 text-[11.5px] font-medium"
           >
             “{bubble.slice(0, 24)}”
           </text>
         </g>
       )}
 
-      {/* Main Isometric Artwork */}
-      <g>
-        {floatAnim && (
-          <animateTransform
-            attributeName="transform"
-            type="translate"
-            values="0 0; 0 -4; 0 0"
-            dur="3.2s"
-            repeatCount="indefinite"
-          />
-        )}
-
-        {isHuman ? (
-          /* Illustrated Human / Client Character */
-          <g transform="translate(0, -10)">
-            {/* Legs */}
-            <rect x="-7" y="14" width="6" height="16" rx="2.5" fill="#334155" stroke={ink} strokeWidth="1.4" />
-            <rect x="1" y="14" width="6" height="16" rx="2.5" fill="#334155" stroke={ink} strokeWidth="1.4" />
-            {/* Torso / Jacket */}
-            <path
-              d="M -11 -4 C -11 -10 11 -10 11 -4 L 12 15 L -12 15 Z"
-              fill={isDark ? '#6366F1' : '#E7D5BA'}
-              stroke={ink}
-              strokeWidth="1.6"
-            />
-            <line x1="0" y1="-6" x2="0" y2="15" stroke={ink} strokeWidth="1.1" strokeOpacity="0.45" />
-            {/* Arms */}
-            <rect x="-15" y="-4" width="5" height="15" rx="2.5" fill={isDark ? '#4F46E5' : '#DFC7A4'} stroke={ink} strokeWidth="1.4" />
-            <rect x="10" y="-4" width="5" height="15" rx="2.5" fill={isDark ? '#4F46E5' : '#DFC7A4'} stroke={ink} strokeWidth="1.4" />
-            {/* Head */}
-            <circle cx="0" cy="-19" r="9.5" fill="#F3C9A5" stroke={ink} strokeWidth="1.6" />
-            {/* Hair */}
-            <path
-              d="M -9.5 -20 C -9 -30 9 -30 9.5 -20 C 6 -25 -6 -25 -9.5 -20 Z"
-              fill="#3A2E28"
-              stroke={ink}
-              strokeWidth="1.2"
-            />
-            {/* Eyes */}
-            <circle cx="-3" cy="-18.5" r="1.1" fill={ink} />
-            <circle cx="3" cy="-18.5" r="1.1" fill={ink} />
-          </g>
-        ) : role === 'storage' ? (
-          /* Isometric Cylinder Database Drum */
-          <g transform="translate(0, -6)">
-            <path
-              d="M -34 -8 L -34 18 A 34 14 0 0 0 34 18 L 34 -8 Z"
-              fill={cubeColors.left}
-              stroke={ink}
-              strokeWidth="1.6"
-            />
-            <path
-              d="M -34 4 A 34 13 0 0 0 34 4"
-              fill="none"
-              stroke={ink}
-              strokeWidth="1.2"
-              strokeOpacity="0.45"
-            />
-            <ellipse
-              cx="0"
-              cy="-8"
-              rx="34"
-              ry="14"
-              fill={cubeColors.top}
-              stroke={ink}
-              strokeWidth="1.6"
-            />
-            <ellipse cx="0" cy="-8" rx="19" ry="7.5" fill={cubeColors.badge} stroke={ink} strokeWidth="1" strokeOpacity="0.4" />
-          </g>
-        ) : (
-          /* 2.5D Isometric Architectural Cube / Processor Block */
-          <g transform="translate(0, -6)">
-            {/* Left Face */}
-            <polygon
-              points="-44,-6 0,16 0,38 -44,16"
-              fill={cubeColors.left}
-              stroke={ink}
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            {/* Right Face */}
-            <polygon
-              points="44,-6 0,16 0,38 44,16"
-              fill={cubeColors.right}
-              stroke={ink}
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            {/* Top Diamond Face */}
-            <polygon
-              points="0,-28 44,-6 0,16 -44,-6"
-              fill={cubeColors.top}
-              stroke={ink}
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            {/* Top Emblem Plate */}
-            <ellipse
-              cx="0"
-              cy="-6"
-              rx="22"
-              ry="11"
-              fill={cubeColors.badge}
-              stroke={ink}
-              strokeWidth="1.1"
-              strokeOpacity="0.35"
-            />
-            {/* Role-Specific Emblem */}
-            {role === 'core' && (
-              <g transform="translate(0, -6)">
-                <path
-                  d="M 0 -7 L 2.2 -1.8 L 8 0 L 2.2 1.8 L 0 7 L -2.2 1.8 L -8 0 L -2.2 -1.8 Z"
-                  fill="none"
-                  stroke={cubeColors.emblem}
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                >
-                  {isPlaying && !reducedMotion && (
-                    <animateTransform
-                      attributeName="transform"
-                      type="rotate"
-                      from="0"
-                      to="360"
-                      dur="9s"
-                      repeatCount="indefinite"
-                    />
-                  )}
-                </path>
-                <circle cx="10" cy="0" r="1.4" fill={cubeColors.emblem} />
-              </g>
-            )}
-            {role === 'security' && (
-              <g transform="translate(0, -6)">
-                <rect x="-5" y="-2" width="10" height="7" rx="1.5" fill={cubeColors.emblem} />
-                <path d="M -3 -2 V -5 A 3 3 0 0 1 3 -5 V -2" fill="none" stroke={cubeColors.emblem} strokeWidth="1.6" />
-              </g>
-            )}
-            {(role === 'process' || role === 'output' || role === 'input') && (
-              <g transform="translate(0, -6)">
-                <circle cx="-6" cy="0" r="2.2" fill={cubeColors.emblem} />
-                <circle cx="0" cy="0" r="2.2" fill={cubeColors.emblem} fillOpacity="0.65" />
-                <circle cx="6" cy="0" r="2.2" fill={cubeColors.emblem} fillOpacity="0.35" />
-              </g>
-            )}
-          </g>
-        )}
-      </g>
-
       {/* Clean Unboxed Typography Label Below Actor */}
       <text
-        y={isHuman ? 44 : 50}
+        y={labelOffset}
         textAnchor="middle"
-        className="fill-[#191919] dark:fill-slate-100 text-[12.5px] font-bold tracking-tight"
+        className="fill-[#191919] dark:fill-slate-100 text-[14px] font-bold tracking-tight"
       >
-        {node.label.slice(0, 18)}
+        {node.label.slice(0, 20)}
       </text>
       {node.sublabel && (
         <text
-          y={isHuman ? 59 : 65}
+          y={sublabelOffset}
           textAnchor="middle"
-          className="fill-[#707987] dark:fill-slate-400 text-[10.5px] font-medium"
+          className="fill-[#707987] dark:fill-slate-400 text-[11.5px] font-medium"
         >
-          {node.sublabel.slice(0, 22)}
+          {node.sublabel.slice(0, 24)}
         </text>
       )}
     </g>
@@ -303,6 +298,8 @@ interface TravelingPacketConnectorProps {
   reducedMotion: boolean;
   delayIdx?: number;
   bent?: boolean;
+  bendOffset?: number;
+  nodeOffset?: number;
 }
 
 export function TravelingPacketConnector({
@@ -318,23 +315,46 @@ export function TravelingPacketConnector({
   reducedMotion,
   delayIdx = 0,
   bent = true,
+  bendOffset = 104,
+  nodeOffset = 54,
 }: TravelingPacketConnectorProps) {
-  const goingRight = x2 >= x1;
-  const startX = goingRight ? x1 + 18 : x1 - 18;
-  const endX = goingRight ? x2 - 18 : x2 + 18;
-  const midX = (startX + endX) / 2;
-  const maxY = Math.max(y1, y2);
-  const bendY = Math.min(395, maxY + 102);
-  const d = bent
-    ? `M ${startX} ${y1} L ${midX} ${bendY} L ${endX} ${y2}`
-    : `M ${startX} ${y1} L ${endX} ${y2}`;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy) || 1;
+  const goingRight = dx >= 0;
+
+  let startX: number;
+  let startY: number;
+  let endX: number;
+  let endY: number;
+  let d: string;
+
+  if (bent && Math.abs(dx) > nodeOffset * 2 + 20) {
+    startX = goingRight ? x1 + nodeOffset : x1 - nodeOffset;
+    endX = goingRight ? x2 - nodeOffset : x2 + nodeOffset;
+    startY = y1;
+    endY = y2;
+    const midX = (startX + endX) / 2;
+    const maxY = Math.max(startY, endY);
+    const ctrlY = maxY + bendOffset;
+    d = `M ${startX} ${startY} Q ${midX} ${ctrlY} ${endX} ${endY}`;
+  } else {
+    const inset = Math.min(nodeOffset * 0.68, dist * 0.22);
+    const ux = dx / dist;
+    const uy = dy / dist;
+    startX = x1 + ux * inset;
+    startY = y1 + uy * inset;
+    endX = x2 - ux * inset;
+    endY = y2 - uy * inset;
+    d = `M ${startX} ${startY} L ${endX} ${endY}`;
+  }
 
   const lineColor = isDark ? '#64748B' : '#94A3B8';
   const pillFill = isDark ? '#0EA5E9' : '#F05A0A';
   const pillStroke = isDark ? '#7DD3FC' : '#FDBA74';
-  const dur = Math.max(1.1, 2.6 / speed);
-  const cleanLabel = label.slice(0, 12);
-  const pillWidth = Math.max(38, cleanLabel.length * 6.5 + 16);
+  const dur = Math.max(1.1, 2.5 / speed);
+  const cleanLabel = label.slice(0, 13);
+  const pillWidth = Math.max(46, cleanLabel.length * 7.2 + 18);
 
   return (
     <g>
@@ -343,28 +363,28 @@ export function TravelingPacketConnector({
         d={d}
         fill="none"
         stroke={lineColor}
-        strokeWidth="2"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeOpacity="0.65"
+        strokeOpacity="0.68"
       />
 
       {isPlaying && !reducedMotion && (
         <g>
           <rect
             x={-pillWidth / 2}
-            y="-10"
+            y="-12"
             width={pillWidth}
-            height="20"
-            rx="10"
+            height="24"
+            rx="12"
             fill={pillFill}
             stroke={pillStroke}
-            strokeWidth="1.2"
+            strokeWidth="1.4"
           />
           <text
-            y="3.5"
+            y="4"
             textAnchor="middle"
-            className="fill-white text-[10px] font-semibold tracking-wide"
+            className="fill-white text-[11px] font-semibold tracking-wide"
           >
             {cleanLabel}
           </text>

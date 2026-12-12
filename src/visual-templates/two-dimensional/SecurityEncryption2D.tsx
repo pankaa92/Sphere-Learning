@@ -38,10 +38,21 @@ export function SecurityEncryption2D({
           label: idx === 0 ? 'Encrypt' : 'Verify',
         }));
 
+  const nodeScale = positioned.length <= 4 ? 1.26 : 1.16;
+  const hasBubble = positioned.some((n) => n.role === 'input' && Boolean(n.sublabel));
+  const minX = Math.min(...positioned.map((n) => n.cx));
+  const maxX = Math.max(...positioned.map((n) => n.cx));
+  const minY = Math.min(...positioned.map((n) => n.cy));
+  const maxY = Math.max(...positioned.map((n) => n.cy));
+  const vbX = Math.max(0, Math.floor(minX - 96));
+  const vbRight = Math.min(800, Math.ceil(maxX + 96));
+  const vbY = Math.max(0, Math.floor(Math.min(54, minY - (hasBubble ? 105 : 75))));
+  const vbH = Math.max(320, Math.ceil(Math.max(396, maxY + 95)) - vbY);
+
   return (
     <svg
       key={restartKey}
-      viewBox="0 0 800 440"
+      viewBox={`${vbX} ${vbY} ${vbRight - vbX} ${vbH}`}
       className="w-full h-full select-none"
       role="img"
       aria-label="Security and Encryption Flow Diagram"
@@ -76,9 +87,9 @@ export function SecurityEncryption2D({
             key={`${link.from}-${link.to}-${idx}`}
             id={`sec-iso-path-${idx}`}
             x1={src.cx}
-            y1={src.cy + 10}
+            y1={src.cy + 4}
             x2={dst.cx}
-            y2={dst.cy + 10}
+            y2={dst.cy + 4}
             label={link.label ?? 'signed'}
             isDark={isDark}
             isPlaying={isPlaying}
@@ -86,6 +97,7 @@ export function SecurityEncryption2D({
             reducedMotion={reducedMotion}
             delayIdx={idx}
             bent={false}
+            nodeOffset={Math.round(44 * nodeScale)}
           />
         );
       })}
@@ -101,6 +113,7 @@ export function SecurityEncryption2D({
             reducedMotion={reducedMotion}
             isSelected={isSelected}
             onSelect={() => onSelectNode(isSelected ? null : node)}
+            scale={nodeScale}
           />
         );
       })}

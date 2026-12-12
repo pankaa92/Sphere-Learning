@@ -8,6 +8,8 @@ import { ProcessFlow2D } from '../../visual-templates/two-dimensional/ProcessFlo
 import { ComputerArchitecture2D } from '../../visual-templates/two-dimensional/ComputerArchitecture2D';
 import { SecurityEncryption2D } from '../../visual-templates/two-dimensional/SecurityEncryption2D';
 import { MathProcess2D } from '../../visual-templates/two-dimensional/MathProcess2D';
+import { AlphabetBoard2D } from '../../visual-templates/two-dimensional/AlphabetBoard2D';
+import { ArithmeticVisual2D } from '../../visual-templates/two-dimensional/ArithmeticVisual2D';
 
 interface DiagramCanvas2DProps {
   templateId: TemplateId2D;
@@ -76,6 +78,10 @@ export function DiagramCanvas2D({
         return <SecurityEncryption2D {...props} />;
       case 'math-process-2d':
         return <MathProcess2D {...props} />;
+      case 'alphabet-board-2d':
+        return <AlphabetBoard2D {...props} />;
+      case 'arithmetic-visual-2d':
+        return <ArithmeticVisual2D {...props} />;
       case 'process-flow-2d':
       default:
         return <ProcessFlow2D {...props} />;
@@ -118,6 +124,22 @@ export function DiagramCanvas2D({
               { label: 'GATES', value: String(nodeCount) },
             ];
           }
+          if (templateId === 'alphabet-board-2d') {
+            return [
+              { label: 'TILES', value: String(nodeCount) },
+              { label: 'ACTIVE TILE', value: `${(phaseTick % Math.max(nodeCount, 1)) + 1}/${nodeCount}` },
+              { label: 'MODE', value: 'INTERACTIVE' },
+              { label: 'STATUS', value: isPlaying ? 'CYCLING' : 'PAUSED' },
+            ];
+          }
+          if (templateId === 'arithmetic-visual-2d') {
+            return [
+              { label: 'VISUAL', value: 'BLOCKS + LINE' },
+              { label: 'CONCEPTS', value: String(nodeCount) },
+              { label: 'STEP', value: `${(phaseTick % 4) + 1}/4` },
+              { label: 'STATUS', value: isPlaying ? 'ANIMATING' : 'PAUSED' },
+            ];
+          }
           return [
             { label: 'ACTIVE NODES', value: String(nodeCount) },
             { label: 'STAGE CYCLE', value: `${(phaseTick % Math.max(nodeCount, 1)) + 1}/${nodeCount}` },
@@ -136,9 +158,9 @@ export function DiagramCanvas2D({
         </div>
       )}
 
-      {/* Top Stage Header + Live Telemetry Tiles (matching AI Atlas stage layout) */}
-      <div className="px-3.5 sm:px-5 pt-3.5 sm:pt-4 pb-1 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-        <div className="space-y-1 min-w-0">
+      {/* Top Stage Header + Live Telemetry Tiles */}
+      <div className="px-3.5 sm:px-5 pt-3 sm:pt-3.5 pb-1 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="space-y-1 min-w-0 flex-1">
           <div className="flex items-center gap-2 text-xs">
             <span className="px-2 py-0.5 rounded-md font-mono-tech font-semibold text-[10px] tracking-wider bg-[#FFF0E5] text-[#F05A0A] dark:bg-indigo-500/20 dark:text-cyan-300">
               {phaseBadge}
@@ -150,18 +172,18 @@ export function DiagramCanvas2D({
             )}
           </div>
           {sceneTitle && (
-            <h2 className="font-display text-sm sm:text-lg font-bold text-[#191919] dark:text-slate-100 line-clamp-2 sm:truncate max-w-md">
+            <h2 className="font-display text-sm sm:text-lg font-bold text-[#191919] dark:text-slate-100 line-clamp-2 lg:truncate">
               {sceneTitle}
             </h2>
           )}
         </div>
 
         {/* Live Telemetry Cards */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 shrink-0">
           {stageMetrics.map((m, idx) => (
             <div
               key={idx}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#141C30] border border-[#E8E5E2] dark:border-slate-700/80 sm:min-w-[76px]"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAF8F5] dark:bg-[#141C30] border border-[#E8E5E2] dark:border-slate-700/80 min-w-[76px]"
             >
               <p className="text-[9px] sm:text-[9.5px] font-semibold tracking-wider text-[#89909B] dark:text-slate-400 uppercase truncate">
                 {m.label}
@@ -175,7 +197,7 @@ export function DiagramCanvas2D({
       </div>
 
       {/* Main Isometric SVG Visual Canvas */}
-      <div className="flex-1 min-h-[240px] sm:min-h-[320px] md:min-h-[360px] px-1 sm:px-4 pb-2 flex items-center justify-center">
+      <div className="flex-1 min-h-[290px] sm:min-h-[370px] md:min-h-[430px] px-1.5 sm:px-3 py-1 flex items-center justify-center">
         {renderTemplate()}
       </div>
 

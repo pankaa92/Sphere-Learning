@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bookmark, BookmarkCheck, ChevronDown, ChevronUp, Download } from 'lucide-react';
+import {
+  ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Pause,
+  Volume2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Lesson, LessonLanguage } from '../../types/lesson';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -301,7 +310,31 @@ export function LessonPlayerPage({ lessonId, onNavigateBack }: LessonPlayerPageP
                 {narration.currentSubtitle}
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {narration.supported && (
+                  <button
+                    type="button"
+                    onClick={narration.status === 'playing' ? narration.pause : narration.play}
+                    className="lg:hidden inline-flex items-center gap-1.5 px-3 min-h-[36px] py-1.5 rounded-lg text-xs font-semibold bg-[#191919] hover:bg-[#191919]/90 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {narration.status === 'playing' ? (
+                      <>
+                        <Pause className="w-3.5 h-3.5" />
+                        <span>{t('player.pauseNarration')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>
+                          {narration.status === 'paused'
+                            ? t('player.resumeNarration')
+                            : t('player.playNarration')}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                )}
+
                 {narration.sentences.length > 1 && (
                   <div className="flex items-center gap-1.5">
                     {narration.sentences.map((_, sIdx) => (

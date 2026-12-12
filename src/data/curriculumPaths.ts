@@ -211,6 +211,62 @@ export const CURRICULUM_PATHS: CurriculumPath[] = [
       },
     ],
   },
+  {
+    id: 'path-languages-kids',
+    category: 'languages',
+    titleEn: 'Languages & Kids Foundations (English + Hindi)',
+    titleHi: 'भाषाएँ और बच्चों की नींव (अंग्रेज़ी + हिंदी)',
+    summaryEn: 'Complete English and Hindi courses plus playful visual A–Z alphabets and full Hindi Varnamala (अ–ज्ञ) for kids.',
+    summaryHi: 'अंग्रेज़ी और हिंदी भाषा के पूर्ण पाठ्यक्रम तथा बच्चों के लिए A–Z और संपूर्ण हिंदी वर्णमाला (अ–ज्ञ)।',
+    items: [
+      {
+        id: 't-eng-course',
+        titleEn: 'English Language Complete Course',
+        titleHi: 'अंग्रेज़ी भाषा संपूर्ण पाठ्यक्रम',
+        demoLessonId: 'demo-english-language-course',
+      },
+      {
+        id: 't-hin-course',
+        titleEn: 'Hindi Language Complete Course (हिंदी पाठ्यक्रम)',
+        titleHi: 'हिंदी भाषा संपूर्ण पाठ्यक्रम',
+        demoLessonId: 'demo-hindi-language-course',
+      },
+      {
+        id: 't-kids-az',
+        titleEn: 'A to Z Alphabets for Kids',
+        titleHi: 'बच्चों के लिए A से Z अक्षर',
+        demoLessonId: 'demo-kids-a-to-z-alphabets',
+      },
+      {
+        id: 't-kids-hi',
+        titleEn: 'All Hindi Alphabets for Kids (अ से ज्ञ)',
+        titleHi: 'बच्चों के लिए संपूर्ण हिंदी वर्णमाला (अ से ज्ञ)',
+        demoLessonId: 'demo-kids-hindi-alphabets',
+      },
+    ],
+  },
+  {
+    id: 'path-math',
+    category: 'math',
+    titleEn: 'Essential Mathematics (+ − × ÷)',
+    titleHi: 'आधारभूत गणित (+ − × ÷)',
+    summaryEn: 'Visual place value, addition, subtraction, multiplication arrays, fair-share division, BODMAS, and deeper math foundations.',
+    summaryHi: 'स्थानीय मान, जोड़, घटाना, गुणा, भाग, BODMAS और उन्नत गणित की नींव।',
+    items: [
+      {
+        id: 't-math-ops',
+        titleEn: 'How Maths Works: Plus, Minus, Multiply & Divide',
+        titleHi: 'गणित कैसे काम करता है: जोड़, घटाना, गुणा और भाग',
+        demoLessonId: 'demo-maths-operations',
+      },
+      {
+        id: 't-math-frac',
+        titleEn: 'How Fractions, Decimals & Percentages Connect',
+        titleHi: 'भिन्न, दशमलव और प्रतिशत कैसे जुड़ते हैं',
+        aiPromptTopic: 'How Fractions, Decimals, and Percentages Work Together Visually',
+      },
+    ],
+  },
 ];
 
 export function localizePathText(en: string, hi: string, lang: LessonLanguage): string {

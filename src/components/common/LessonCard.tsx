@@ -9,7 +9,88 @@ interface LessonCardProps {
   actionSlot?: React.ReactNode;
 }
 
-function ProceduralThumbSvg({ category }: { category: string }) {
+export function ProceduralThumbSvg({ category }: { category: string }) {
+  if (category === 'languages') {
+    return (
+      <svg
+        viewBox="0 0 320 180"
+        className="w-full h-full object-cover bg-[#FAF8F5] dark:bg-[#0B1020]"
+        aria-hidden="true"
+      >
+        <rect width="320" height="180" className="fill-[#FAF8F5] dark:fill-[#0B1020]" />
+        <rect x="44" y="34" width="104" height="112" rx="14" className="fill-white dark:fill-[#141C30] stroke-[#F05A0A]/45 dark:stroke-indigo-400/50" strokeWidth="1.8" />
+        <text x="96" y="96" textAnchor="middle" className="fill-[#F05A0A] dark:fill-cyan-300 font-display font-bold" style={{ fontSize: '42px' }}>
+          Aa
+        </text>
+        <text x="96" y="126" textAnchor="middle" className="fill-[#707987] dark:fill-slate-400 font-medium" style={{ fontSize: '12px' }}>
+          English
+        </text>
+        <rect x="172" y="34" width="104" height="112" rx="14" className="fill-white dark:fill-[#141C30] stroke-[#F59E0B]/55 dark:stroke-cyan-400/50" strokeWidth="1.8" />
+        <text x="224" y="96" textAnchor="middle" className="fill-[#E94B0A] dark:fill-indigo-300 font-display font-bold" style={{ fontSize: '42px' }}>
+          अ
+        </text>
+        <text x="224" y="126" textAnchor="middle" className="fill-[#707987] dark:fill-slate-400 font-medium" style={{ fontSize: '12px' }}>
+          हिंदी
+        </text>
+      </svg>
+    );
+  }
+
+  if (category === 'kids') {
+    return (
+      <svg
+        viewBox="0 0 320 180"
+        className="w-full h-full object-cover bg-[#FAF8F5] dark:bg-[#0B1020]"
+        aria-hidden="true"
+      >
+        <rect width="320" height="180" className="fill-[#FAF8F5] dark:fill-[#0B1020]" />
+        {[
+          { x: 26, char: 'A', sub: 'Apple' },
+          { x: 118, char: 'B', sub: 'Ball' },
+          { x: 210, char: 'अ', sub: 'अनार' },
+        ].map((item) => (
+          <g key={item.char} transform={`translate(${item.x}, 36)`}>
+            <rect width="84" height="108" rx="14" className="fill-white dark:fill-[#141C30] stroke-[#F4770B]/55 dark:stroke-cyan-400/50" strokeWidth="1.8" />
+            <text x="42" y="60" textAnchor="middle" className="fill-[#F05A0A] dark:fill-cyan-300 font-display font-bold" style={{ fontSize: '38px' }}>
+              {item.char}
+            </text>
+            <text x="42" y="88" textAnchor="middle" className="fill-[#707987] dark:fill-slate-400 font-semibold" style={{ fontSize: '12px' }}>
+              {item.sub}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (category === 'math') {
+    return (
+      <svg
+        viewBox="0 0 320 180"
+        className="w-full h-full object-cover bg-[#FAF8F5] dark:bg-[#0B1020]"
+        aria-hidden="true"
+      >
+        <rect width="320" height="180" className="fill-[#FAF8F5] dark:fill-[#0B1020]" />
+        {[
+          { x: 30, y: 26, sym: '+', label: 'Plus' },
+          { x: 168, y: 26, sym: '−', label: 'Minus' },
+          { x: 30, y: 98, sym: '×', label: 'Multiply' },
+          { x: 168, y: 98, sym: '÷', label: 'Divide' },
+        ].map((op) => (
+          <g key={op.label} transform={`translate(${op.x}, ${op.y})`}>
+            <rect width="122" height="58" rx="12" className="fill-white dark:fill-[#141C30] stroke-[#F05A0A]/45 dark:stroke-indigo-400/50" strokeWidth="1.6" />
+            <text x="34" y="39" textAnchor="middle" className="fill-[#F05A0A] dark:fill-cyan-300 font-display font-bold" style={{ fontSize: '30px' }}>
+              {op.sym}
+            </text>
+            <text x="84" y="34" textAnchor="middle" className="fill-[#707987] dark:fill-slate-300 font-semibold" style={{ fontSize: '13px' }}>
+              {op.label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 320 180"

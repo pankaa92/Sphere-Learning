@@ -42,10 +42,20 @@ export function ComputerArchitecture2D({
           label: i === 0 ? 'OpCode' : i === 1 ? 'Bus' : 'Data',
         }));
 
+  const nodeScale = nodes.length <= 4 ? 1.24 : 1.15;
+  const minX = Math.min(78, ...nodes.map((n) => n.cx));
+  const maxX = Math.max(488, ...nodes.map((n) => n.cx));
+  const minY = Math.min(58, ...nodes.map((n) => n.cy));
+  const maxY = Math.max(...nodes.map((n) => n.cy));
+  const vbX = Math.max(0, Math.floor(minX - 70));
+  const vbRight = Math.min(800, Math.ceil(maxX + 95));
+  const vbY = Math.max(0, Math.floor(Math.min(50, minY - 82)));
+  const vbH = Math.max(320, Math.ceil(maxY + 95) - vbY);
+
   return (
     <svg
       key={restartKey}
-      viewBox="0 0 800 440"
+      viewBox={`${vbX} ${vbY} ${vbRight - vbX} ${vbH}`}
       className="w-full h-full select-none"
       role="img"
       aria-label="Computer Architecture Block Diagram"
@@ -79,9 +89,9 @@ export function ComputerArchitecture2D({
             key={`${link.from}-${link.to}-${idx}`}
             id={`cpu-iso-path-${idx}`}
             x1={src.cx}
-            y1={src.cy + 10}
+            y1={src.cy + 4}
             x2={dst.cx}
-            y2={dst.cy + 10}
+            y2={dst.cy + 4}
             label={link.label ?? 'bus'}
             isDark={isDark}
             isPlaying={isPlaying}
@@ -89,6 +99,7 @@ export function ComputerArchitecture2D({
             reducedMotion={reducedMotion}
             delayIdx={idx}
             bent={false}
+            nodeOffset={Math.round(44 * nodeScale)}
           />
         );
       })}
@@ -105,6 +116,7 @@ export function ComputerArchitecture2D({
             reducedMotion={reducedMotion}
             isSelected={isSelected}
             onSelect={() => onSelectNode(isSelected ? null : node)}
+            scale={nodeScale}
           />
         );
       })}

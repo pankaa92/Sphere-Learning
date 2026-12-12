@@ -12,6 +12,7 @@ import { LessonPlayerPage } from './pages/Lesson/LessonPlayerPage';
 function parseHashRoute(): AppRoute {
   const hash = window.location.hash.replace(/^#/, '');
   if (!hash || hash === '/') return { page: 'home' };
+  if (hash === '/about') return { page: 'home', section: 'about' };
   const [pathPart, queryPart] = hash.split('?');
   const params = new URLSearchParams(queryPart || '');
 
@@ -53,7 +54,7 @@ function routeToHash(route: AppRoute): string {
       return `#/lesson/${encodeURIComponent(route.lessonId)}`;
     case 'home':
     default:
-      return '#/';
+      return route.section === 'about' ? '#/about' : '#/';
   }
 }
 
@@ -72,7 +73,9 @@ export default function App() {
       window.location.hash = nextHash;
     }
     setRoute(nextRoute);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    if (!(nextRoute.page === 'home' && nextRoute.section === 'about')) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
   };
 
   return (
@@ -82,10 +85,12 @@ export default function App() {
           route.page !== 'lesson' ? 'pb-14 md:pb-0' : ''
         }`}
       >
-        <Navbar currentPage={route.page} onNavigate={navigate} />
+        <Navbar currentRoute={route} onNavigate={navigate} />
 
         <div className="flex-1 min-w-0">
-          {route.page === 'home' && <HomePage onNavigate={navigate} />}
+          {route.page === 'home' && (
+            <HomePage onNavigate={navigate} focusSection={route.section} />
+          )}
 
           {route.page === 'explore' && (
             <ExplorePage
@@ -122,7 +127,7 @@ export default function App() {
         </div>
 
         <Footer onNavigate={navigate} />
-        <MobileBottomNav currentPage={route.page} onNavigate={navigate} />
+        <MobileBottomNav currentRoute={route} onNavigate={navigate} />
       </div>
     </ThemeProvider>
   );

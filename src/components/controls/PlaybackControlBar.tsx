@@ -78,13 +78,13 @@ export function PlaybackControlBar({
 
   useEffect(() => {
     if (!voiceMenuOpen) return;
-    const handleOutside = (e: MouseEvent) => {
+    const handleOutside = (e: PointerEvent) => {
       if (voiceMenuRef.current && !voiceMenuRef.current.contains(e.target as Node)) {
         setVoiceMenuOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
   }, [voiceMenuOpen]);
 
   return (

@@ -11,7 +11,10 @@ export type CategoryId =
   | 'physics'
   | 'engineering'
   | 'cybersecurity'
-  | 'digital';
+  | 'digital'
+  | 'languages'
+  | 'kids'
+  | 'math';
 
 export type TemplateId2D =
   | 'neural-network-2d'
@@ -20,7 +23,9 @@ export type TemplateId2D =
   | 'process-flow-2d'
   | 'computer-architecture-2d'
   | 'security-encryption-2d'
-  | 'math-process-2d';
+  | 'math-process-2d'
+  | 'alphabet-board-2d'
+  | 'arithmetic-visual-2d';
 
 export type TemplateId3D =
   | 'earth-orbit-3d'

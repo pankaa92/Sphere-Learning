@@ -54,8 +54,8 @@ export function NeuralNetwork2D({
     return list.map((node, rowIdx) => {
       const y =
         list.length === 1
-          ? 230
-          : 100 + (rowIdx * 260) / Math.max(list.length - 1, 1);
+          ? 210
+          : 92 + (rowIdx * 232) / Math.max(list.length - 1, 1);
       return { ...node, cx: node.x ?? x, cy: node.y ?? y, colIdx };
     });
   });
@@ -71,6 +71,15 @@ export function NeuralNetwork2D({
             .map((dst) => ({ from: src.id, to: dst.id, animated: true })),
         );
 
+  const minX = Math.min(...positionedNodes.map((n) => n.cx));
+  const maxX = Math.max(...positionedNodes.map((n) => n.cx));
+  const minY = Math.min(...positionedNodes.map((n) => n.cy));
+  const maxY = Math.max(...positionedNodes.map((n) => n.cy));
+  const vbX = Math.max(0, Math.min(30, Math.floor(minX - 85)));
+  const vbRight = Math.min(800, Math.max(770, Math.ceil(maxX + 85)));
+  const vbY = Math.max(0, Math.min(8, Math.floor(minY - 62)));
+  const vbH = Math.max(360, Math.ceil(maxY + 76) - vbY);
+
   const durationSec = Math.max(0.8, 2.4 / speed);
   const pulseColor = isDark ? '#22D3EE' : '#F05A0A';
   const gradStart = isDark ? '#6366F1' : '#E94B0A';
@@ -79,7 +88,7 @@ export function NeuralNetwork2D({
   return (
     <svg
       key={restartKey}
-      viewBox="0 0 800 460"
+      viewBox={`${vbX} ${vbY} ${vbRight - vbX} ${vbH}`}
       className="w-full h-full select-none"
       role="img"
       aria-label="Neural Network Architecture Diagram"
@@ -100,7 +109,7 @@ export function NeuralNetwork2D({
 
       {/* Subtle architectural grid */}
       <g className="opacity-20" stroke={isDark ? '#64748B' : '#89909B'} strokeWidth="0.6">
-        {[120, 220, 320, 420].map((y) => (
+        {[100, 190, 280, 370].map((y) => (
           <line key={y} x1="40" y1={y} x2="760" y2={y} strokeDasharray="3 6" />
         ))}
       </g>
@@ -119,9 +128,9 @@ export function NeuralNetwork2D({
           <text
             key={layerIdx}
             x={x}
-            y={42}
+            y={32}
             textAnchor="middle"
-            className="fill-[#707987] dark:fill-slate-400 text-[11px] font-medium tracking-wide"
+            className="fill-[#707987] dark:fill-slate-400 text-[12px] font-semibold tracking-wide"
           >
             {label}
           </text>
@@ -146,11 +155,11 @@ export function NeuralNetwork2D({
               d={d}
               fill="none"
               stroke="url(#nnEdgeGrad)"
-              strokeWidth={isHighlighted ? 2.5 : 1.5}
-              strokeOpacity={isHighlighted ? 0.95 : 0.45}
+              strokeWidth={isHighlighted ? 2.8 : 1.7}
+              strokeOpacity={isHighlighted ? 0.95 : 0.48}
             />
             {isPlaying && !reducedMotion && (
-              <circle r="4" fill={pulseColor} filter="url(#nnGlow)">
+              <circle r="5.5" fill={pulseColor} filter="url(#nnGlow)">
                 <animateMotion
                   dur={`${durationSec}s`}
                   begin={`${(idx % 5) * 0.28}s`}
@@ -190,36 +199,36 @@ export function NeuralNetwork2D({
           >
             {isSelected && (
               <circle
-                r="34"
+                r="39"
                 fill="none"
                 stroke={pulseColor}
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeDasharray="4 3"
               />
             )}
             <circle
-              r="25"
+              r="30"
               className="fill-white dark:fill-[#141C30] transition-colors"
               stroke={ringColor}
-              strokeWidth={isSelected || node.highlight ? 2.8 : 1.8}
+              strokeWidth={isSelected || node.highlight ? 3 : 2}
             />
             <circle
-              r="11"
+              r="13.5"
               fill={ringColor}
-              fillOpacity={isSelected ? 0.9 : 0.25}
+              fillOpacity={isSelected ? 0.9 : 0.26}
             />
             <text
-              y="42"
+              y="47"
               textAnchor="middle"
-              className="fill-[#191919] dark:fill-slate-100 text-[12px] font-semibold"
+              className="fill-[#191919] dark:fill-slate-100 text-[13px] font-bold"
             >
               {node.label.slice(0, 20)}
             </text>
             {node.sublabel && (
               <text
-                y="57"
+                y="63"
                 textAnchor="middle"
-                className="fill-[#707987] dark:fill-slate-400 text-[10px]"
+                className="fill-[#707987] dark:fill-slate-400 text-[11px] font-medium"
               >
                 {node.sublabel.slice(0, 22)}
               </text>

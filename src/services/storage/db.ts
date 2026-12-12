@@ -69,6 +69,15 @@ export async function getAllSavedLessons(): Promise<Lesson[]> {
   }
 }
 
+/**
+ * Strict read used by the search-first generator so storage/IndexedDB errors
+ * are reported to the user rather than silently falling back to AI generation.
+ */
+export async function getSavedLessonsStrict(): Promise<Lesson[]> {
+  const all = await db.lessons.toArray();
+  return all.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+}
+
 export async function getLessonFromDb(id: string): Promise<Lesson | undefined> {
   return db.lessons.get(id);
 }
